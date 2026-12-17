@@ -1,0 +1,37 @@
+# Publishes @meitohq/cli to npm when a version tag is pushed, then cuts its GitHub Release. The
+# Meito release pushes the generated source and its tag; npm trusts this workflow (trusted
+# publishing, no token) and records provenance linking the package to this commit.
+name: publish
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: npm with trusted publishing (11.5.1 or later)
+        run: npm install -g npm@11.21.3
+      - name: Tag matches package.json
+        run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - name: The command runs
+        run: test "$(node dist/bin.js --version)" = "${GITHUB_REF_NAME#v}" && node dist/bin.js --help > /dev/null
+      - run: npm publish --access public --provenance
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes \
+            --notes "Generated from the Meito API's OpenAPI document, on @meitohq/node. \`npm install -g @meitohq/cli@${GITHUB_REF_NAME#v}\`"
