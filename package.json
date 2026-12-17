@@ -1,0 +1,55 @@
+{
+  "name": "@meitohq/cli",
+  "version": "0.1.0",
+  "description": "The Meito API from the terminal: one command per API operation, across stores and marketplaces.",
+  "author": "Meito <pere@meito.dev>",
+  "license": "MIT",
+  "homepage": "https://meito.dev/docs/cli",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meitohq/meito-cli.git"
+  },
+  "keywords": [
+    "meito",
+    "cli",
+    "ecommerce",
+    "shopify",
+    "ebay",
+    "etsy",
+    "woocommerce",
+    "prestashop",
+    "ai-agent"
+  ],
+  "type": "module",
+  "bin": {
+    "meito": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@meitohq/node": "0.1.11"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.1",
+    "typescript": "5.9.3"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

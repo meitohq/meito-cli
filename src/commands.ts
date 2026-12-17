@@ -1,0 +1,535 @@
+// Generated from the Meito OpenAPI document by @meitohq/contracts (src/sdk/cli.ts).
+// Do not edit: run `pnpm run contract:generate` in the Meito repository instead.
+import type { CommandSpec } from "./spec.js";
+
+/** The API these commands were generated from: Meito API 0.1.0. */
+export const API_VERSION = "0.1.0";
+
+/** Every command, one per API operation, in the API reference's order. */
+export const COMMANDS: readonly CommandSpec[] = [
+  {
+    "name": "health:read",
+    "operationId": "health.read",
+    "resource": "health",
+    "method": "read",
+    "httpMethod": "GET",
+    "path": "/v1/health",
+    "summary": "Check that the service is running",
+    "description": "Reports process health only. It does not check the database or any platform, and needs no credentials.",
+    "destructive": null,
+    "paramsIn": null,
+    "paginated": false,
+    "flags": []
+  },
+  {
+    "name": "stores:list",
+    "operationId": "stores.list",
+    "resource": "stores",
+    "method": "list",
+    "httpMethod": "GET",
+    "path": "/v1/stores",
+    "summary": "List stores",
+    "description": "A test key lists the sandbox's fake stores. A live key lists the workspace's connected stores that currently work; see GET /v1/connections for every connection and its status.",
+    "destructive": null,
+    "paramsIn": null,
+    "paginated": false,
+    "flags": []
+  },
+  {
+    "name": "connections:list",
+    "operationId": "connections.list",
+    "resource": "connections",
+    "method": "list",
+    "httpMethod": "GET",
+    "path": "/v1/connections",
+    "summary": "List connections",
+    "description": "A live key lists the stores connected to the workspace, with their status and catalog import. A test key lists the sandbox's fake stores, always connected. Connect a Shopify, PrestaShop or WooCommerce store from the dashboard.",
+    "destructive": null,
+    "paramsIn": null,
+    "paginated": false,
+    "flags": []
+  },
+  {
+    "name": "products:list",
+    "operationId": "products.list",
+    "resource": "products",
+    "method": "list",
+    "httpMethod": "GET",
+    "path": "/v1/products",
+    "summary": "List products",
+    "description": "Products from Meito's catalog copy of your stores: title, price, stock, SKU, barcode, the platform's ID and the match linking it to other stores. A live key reads the copy of the workspace's connected stores, filled by an import when a store is linked; a test key reads the sandbox's fake stores.",
+    "destructive": null,
+    "paramsIn": "query",
+    "paginated": true,
+    "flags": [
+      {
+        "name": "store-id",
+        "field": "store_id",
+        "type": "string",
+        "required": false,
+        "description": "Only this store's products: a connection ID from GET /v1/connections."
+      },
+      {
+        "name": "cursor",
+        "field": "cursor",
+        "type": "string",
+        "required": false,
+        "description": "next_cursor from the previous page."
+      },
+      {
+        "name": "limit",
+        "field": "limit",
+        "type": "integer",
+        "required": false,
+        "description": "Products per page, 1 to 100; 50 by default."
+      }
+    ]
+  },
+  {
+    "name": "feeds:read",
+    "operationId": "feeds.read",
+    "resource": "feeds",
+    "method": "read",
+    "httpMethod": "GET",
+    "path": "/v1/feeds",
+    "summary": "Export a catalog feed",
+    "description": "One store's products as a catalog feed for Meta, TikTok or Pinterest, ready to upload in the channel's catalog manager. Columns: id (sku_id for TikTok), title, description, availability (in stock or out of stock), condition (always new), price (19.99 EUR), link, image_link, brand, item_group_id (the product a variant belongs to), gtin (the barcode, when it is all digits) and product_type (the merchant's own category, levels joined with ' > '). Built from Meito's catalog copy as of the store's last import, which Meito refreshes daily: a description falls back to the title and a brand to the store's name, and a product shoppers cannot see, or without an image or a price, is left out and listed in skipped. Shopify, WooCommerce and PrestaShop stores only: eBay and Etsy listings cannot be exported (their API terms), and Google Shopping is not a channel.",
+    "destructive": null,
+    "paramsIn": "query",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "store-id",
+        "field": "store_id",
+        "type": "string",
+        "required": true,
+        "description": "The store to export: a connection ID from GET /v1/connections (Shopify, WooCommerce or PrestaShop), or a sandbox store with a test key."
+      },
+      {
+        "name": "channel",
+        "field": "channel",
+        "type": "string",
+        "required": true,
+        "description": "meta (Facebook and Instagram catalogs), tiktok (TikTok Ads catalogs, not TikTok Shop) or pinterest (Pinterest catalogs).",
+        "values": [
+          "meta",
+          "tiktok",
+          "pinterest"
+        ]
+      },
+      {
+        "name": "cursor",
+        "field": "cursor",
+        "type": "string",
+        "required": false,
+        "description": "next_cursor from the previous page."
+      },
+      {
+        "name": "limit",
+        "field": "limit",
+        "type": "integer",
+        "required": false,
+        "description": "Products per page, 1 to 200; 100 by default."
+      }
+    ]
+  },
+  {
+    "name": "matches:proposals",
+    "operationId": "matches.proposals",
+    "resource": "matches",
+    "method": "proposals",
+    "httpMethod": "GET",
+    "path": "/v1/matches/proposals",
+    "summary": "Propose matches",
+    "description": "Products that look like the same product in different stores, among those not yet matched: first by SKU, then by barcode, then by similar titles, so products without a SKU (common on Etsy) are still found. Meito never links them by itself: confirm a proposal by sending its confirm entry to POST /v1/matches. An ambiguous proposal has more than one product in a store; choose one per store first.",
+    "destructive": null,
+    "paramsIn": "query",
+    "paginated": true,
+    "flags": [
+      {
+        "name": "store-id",
+        "field": "store_id",
+        "type": "string",
+        "required": false,
+        "description": "Only proposals involving this store: a connection ID from GET /v1/connections."
+      },
+      {
+        "name": "cursor",
+        "field": "cursor",
+        "type": "string",
+        "required": false,
+        "description": "next_cursor from the previous page."
+      },
+      {
+        "name": "limit",
+        "field": "limit",
+        "type": "integer",
+        "required": false,
+        "description": "Proposals per page, 1 to 100; 50 by default."
+      }
+    ]
+  },
+  {
+    "name": "matches:confirm",
+    "operationId": "matches.confirm",
+    "resource": "matches",
+    "method": "confirm",
+    "httpMethod": "POST",
+    "path": "/v1/matches",
+    "summary": "Confirm matches",
+    "description": "Link the same product across stores, one product per store: a new match, or more stores for an existing one (match_id). Confirm many at once; all are saved or none. Confirming products that are already matched together changes nothing and returns their match.",
+    "destructive": false,
+    "paramsIn": "body",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "matches",
+        "field": "matches",
+        "type": "json",
+        "required": true,
+        "description": "Each entry links one product across stores. All are saved together, or none."
+      }
+    ]
+  },
+  {
+    "name": "matches:list",
+    "operationId": "matches.list",
+    "resource": "matches",
+    "method": "list",
+    "httpMethod": "GET",
+    "path": "/v1/matches",
+    "summary": "List matches",
+    "description": "Confirmed matches: each product with its listing in every store it is matched in, and the stores where it is not listed yet.",
+    "destructive": null,
+    "paramsIn": "query",
+    "paginated": true,
+    "flags": [
+      {
+        "name": "product-id",
+        "field": "product_id",
+        "type": "string",
+        "required": false,
+        "description": "Only the match this product belongs to."
+      },
+      {
+        "name": "cursor",
+        "field": "cursor",
+        "type": "string",
+        "required": false,
+        "description": "next_cursor from the previous page."
+      },
+      {
+        "name": "limit",
+        "field": "limit",
+        "type": "integer",
+        "required": false,
+        "description": "Matches per page, 1 to 100; 50 by default."
+      }
+    ]
+  },
+  {
+    "name": "matches:unlink",
+    "operationId": "matches.unlink",
+    "resource": "matches",
+    "method": "unlink",
+    "httpMethod": "POST",
+    "path": "/v1/matches/unlink",
+    "summary": "Unlink products",
+    "description": "Take products out of their matches, for a match that was wrong. A match left with a single product ends. Products in no match are reported and left alone.",
+    "destructive": true,
+    "paramsIn": "body",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "product-ids",
+        "field": "product_ids",
+        "type": "string-list",
+        "required": true,
+        "description": "Products to take out of their matches. A match left with one product ends."
+      }
+    ]
+  },
+  {
+    "name": "stores:settings",
+    "operationId": "stores.settings",
+    "resource": "stores",
+    "method": "settings",
+    "httpMethod": "GET",
+    "path": "/v1/stores/settings",
+    "summary": "List a store's listing settings",
+    "description": "The settings a new eBay or Etsy listing takes from the store: eBay business policies (shipping, payment, return) and locations, Etsy shipping profiles, processing profiles and return policies. A create that names none of a kind uses the one marked default; when a store has several and none is default, the create must name one. Empty for Shopify, WooCommerce and PrestaShop.",
+    "destructive": null,
+    "paramsIn": "query",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "store-id",
+        "field": "store_id",
+        "type": "string",
+        "required": true,
+        "description": "The store to list on: an id from GET /v1/stores."
+      }
+    ]
+  },
+  {
+    "name": "categories:search",
+    "operationId": "categories.search",
+    "resource": "categories",
+    "method": "search",
+    "httpMethod": "GET",
+    "path": "/v1/categories",
+    "summary": "Find a category",
+    "description": "Categories of an eBay or Etsy store that fit an item, for a create item's category_id. eBay suggests them from the words; on Etsy Meito matches the words against Etsy's seller categories. Then read the category's attributes with GET /v1/categories/attributes. Shopify, WooCommerce and PrestaShop creates take no category (422).",
+    "destructive": null,
+    "paramsIn": "query",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "store-id",
+        "field": "store_id",
+        "type": "string",
+        "required": true,
+        "description": "The store to list on: an id from GET /v1/stores."
+      },
+      {
+        "name": "q",
+        "field": "q",
+        "type": "string",
+        "required": true,
+        "description": "What the item is, in a few words, such as leather hiking boots."
+      }
+    ]
+  },
+  {
+    "name": "categories:attributes",
+    "operationId": "categories.attributes",
+    "resource": "categories",
+    "method": "attributes",
+    "httpMethod": "GET",
+    "path": "/v1/categories/attributes",
+    "summary": "Read a category's attributes",
+    "description": "What a listing in this category needs: its attributes (eBay item specifics, Etsy properties), required ones first, with the values they allow, and on eBay the conditions it allows. Send them in a create item's attributes and ebay.condition_id.",
+    "destructive": null,
+    "paramsIn": "query",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "store-id",
+        "field": "store_id",
+        "type": "string",
+        "required": true,
+        "description": "The store to list on: an id from GET /v1/stores."
+      },
+      {
+        "name": "category-id",
+        "field": "category_id",
+        "type": "string",
+        "required": true,
+        "description": "A category id from GET /v1/categories."
+      }
+    ]
+  },
+  {
+    "name": "changes:preview",
+    "operationId": "changes.preview",
+    "resource": "changes",
+    "method": "preview",
+    "httpMethod": "POST",
+    "path": "/v1/changes",
+    "summary": "Preview a change",
+    "description": "Every write to a store starts here. Meito reads the listings from the live store and returns the change unapplied: each item's values before and after, warnings, and whether a price drop of more than 30% needs confirming. Nothing is written until POST /v1/changes/apply. Show the preview to the user before applying it. A test key changes the sandbox; a live key changes a connected Shopify, WooCommerce, PrestaShop (8.0 or later), eBay or Etsy store. A create on eBay or Etsy also needs a category (GET /v1/categories), the category's required attributes (GET /v1/categories/attributes), at least one photo and, on eBay, a condition, on Etsy who and when made: from_product_id copies photos and description from a product in another store, and the store's settings (GET /v1/stores/settings) are filled in when the store has one of a kind. The preview checks all of it with the store and lists every problem at once, and its listing shows what will be created.",
+    "destructive": false,
+    "paramsIn": "body",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "store-id",
+        "field": "store_id",
+        "type": "string",
+        "required": true,
+        "description": "The store to change: an id from GET /v1/stores."
+      },
+      {
+        "name": "items",
+        "field": "items",
+        "type": "json",
+        "required": true,
+        "description": "1 to 250 items, at most 50 of them create. update changes a product's title, price or stock; create adds a new product and listing (on Shopify it is published to the Online Store, and a not_published warning says when the store cannot publish it); end ends a product's listing; relist makes an ended listing active again (a relist_notice warning says when the platform does more: eBay relists as a new listing with a new item number). A change of more than 50 items is applied in the background by a job."
+      }
+    ]
+  },
+  {
+    "name": "changes:list",
+    "operationId": "changes.list",
+    "resource": "changes",
+    "method": "list",
+    "httpMethod": "GET",
+    "path": "/v1/changes",
+    "summary": "List changes",
+    "description": "The workspace's changes for this key's mode, newest first, with each item's result. Pass id for one change.",
+    "destructive": null,
+    "paramsIn": "query",
+    "paginated": true,
+    "flags": [
+      {
+        "name": "id",
+        "field": "id",
+        "type": "string",
+        "required": false,
+        "description": "Only this change."
+      },
+      {
+        "name": "store-id",
+        "field": "store_id",
+        "type": "string",
+        "required": false,
+        "description": "Only this store."
+      },
+      {
+        "name": "cursor",
+        "field": "cursor",
+        "type": "string",
+        "required": false,
+        "description": "next_cursor from the previous page."
+      },
+      {
+        "name": "limit",
+        "field": "limit",
+        "type": "integer",
+        "required": false,
+        "description": "Changes per page, 1 to 100; 20 by default."
+      }
+    ]
+  },
+  {
+    "name": "changes:apply",
+    "operationId": "changes.apply",
+    "resource": "changes",
+    "method": "apply",
+    "httpMethod": "POST",
+    "path": "/v1/changes/apply",
+    "summary": "Apply a change",
+    "description": "Applies a previewed change once the user has confirmed it. Meito reads the listings again first: if the store changed since the preview, nothing is written and the change becomes stale (preview again). A change of up to 50 items is applied in this request and each item's result is returned. A bigger one is applied in the background: the answer is the change with status applying and a job_id, the job starts within 30 minutes (Meito runs background work every 30 minutes) and writes at the store's rate limit, and GET /v1/jobs?id= shows its progress while GET /v1/changes?id= shows each item's result. A store applies one change at a time, so each change reads the store only after the one before it has written: while another change of the store is being applied (in a request, or in the background until its job ends), apply answers a retryable 409 store_busy and the preview stays valid. A change applies once; a retry with the same Idempotency-Key returns the first result. When the platform does not confirm a write, the answer is a retryable 503 change_outcome_unknown: the change keeps its store for a minute, since the platform may still run the write, then apply the same change again and Meito finishes it from what the store holds.",
+    "destructive": true,
+    "paramsIn": "body",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "change-id",
+        "field": "change_id",
+        "type": "string",
+        "required": true,
+        "description": "The previewed change to apply."
+      },
+      {
+        "name": "confirm-large-price-drops",
+        "field": "confirm_large_price_drops",
+        "type": "boolean",
+        "required": false,
+        "description": "Send true only after the user agreed to the price drops of more than 30% the preview shows."
+      }
+    ]
+  },
+  {
+    "name": "changes:undo",
+    "operationId": "changes.undo",
+    "resource": "changes",
+    "method": "undo",
+    "httpMethod": "POST",
+    "path": "/v1/changes/undo",
+    "summary": "Preview an undo",
+    "description": "Previews the reversal of an applied change as a new change, which POST /v1/changes/apply applies like any other. Only items the store still holds as the change left them are reversed; the others are listed in warnings as not_undone. Undoing a created listing ends it (it is not deleted); undoing an end relists it.",
+    "destructive": false,
+    "paramsIn": "body",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "change-id",
+        "field": "change_id",
+        "type": "string",
+        "required": true,
+        "description": "The applied change to reverse."
+      }
+    ]
+  },
+  {
+    "name": "jobs:read",
+    "operationId": "jobs.read",
+    "resource": "jobs",
+    "method": "read",
+    "httpMethod": "GET",
+    "path": "/v1/jobs",
+    "summary": "Read a job",
+    "description": "Progress of background work, such as a change of more than 50 items being applied (job_id on the change). Read it again every few seconds until its state is succeeded, failed or cancelled; each item's result is on the change, GET /v1/changes?id=. Jobs write at each store's rate limit, one job per store at a time, so two stores' jobs run side by side.",
+    "destructive": null,
+    "paramsIn": "query",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "id",
+        "field": "id",
+        "type": "string",
+        "required": true,
+        "description": "The job's id: job_id of a change applied in the background."
+      }
+    ]
+  },
+  {
+    "name": "keys:list",
+    "operationId": "keys.list",
+    "resource": "keys",
+    "method": "list",
+    "httpMethod": "GET",
+    "path": "/v1/keys",
+    "summary": "List API keys",
+    "description": "Lists the workspace's keys of the same mode as the calling key, including revoked ones. Secrets are never returned.",
+    "destructive": null,
+    "paramsIn": null,
+    "paginated": false,
+    "flags": []
+  },
+  {
+    "name": "keys:create",
+    "operationId": "keys.create",
+    "resource": "keys",
+    "method": "create",
+    "httpMethod": "POST",
+    "path": "/v1/keys",
+    "summary": "Create an API key",
+    "description": "Creates a key of the same mode as the calling key; a test key cannot create a live one. Store the secret when it is returned: it is shown only in this response.",
+    "destructive": false,
+    "paramsIn": "body",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "name",
+        "field": "name",
+        "type": "string",
+        "required": true,
+        "description": "A label to tell keys apart, such as the app that uses it."
+      }
+    ]
+  },
+  {
+    "name": "keys:revoke",
+    "operationId": "keys.revoke",
+    "resource": "keys",
+    "method": "revoke",
+    "httpMethod": "POST",
+    "path": "/v1/keys/revoke",
+    "summary": "Revoke an API key",
+    "description": "Revokes a key of the same mode as the calling key; it stops working at once. Revoking a revoked key returns it unchanged. A key may revoke itself.",
+    "destructive": true,
+    "paramsIn": "body",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "id",
+        "field": "id",
+        "type": "string",
+        "required": true,
+        "description": "ID of the key to revoke."
+      }
+    ]
+  }
+];
