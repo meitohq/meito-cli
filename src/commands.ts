@@ -29,11 +29,19 @@ export const COMMANDS: readonly CommandSpec[] = [
     "httpMethod": "GET",
     "path": "/v1/stores",
     "summary": "List stores",
-    "description": "A test key lists the sandbox's fake stores. A live key lists the workspace's connected stores that currently work; see GET /v1/connections for every connection and its status.",
+    "description": "A test key lists the sandbox's fake stores. A live key lists the workspace's connected stores that currently work; see GET /v1/connections for every connection and its status. client_ref keeps only one client's stores.",
     "destructive": null,
-    "paramsIn": null,
+    "paramsIn": "query",
     "paginated": false,
-    "flags": []
+    "flags": [
+      {
+        "name": "client-ref",
+        "field": "client_ref",
+        "type": "string",
+        "required": false,
+        "description": "Only the stores of this client: the client_ref given when creating their connect link."
+      }
+    ]
   },
   {
     "name": "connections:list",
@@ -43,11 +51,91 @@ export const COMMANDS: readonly CommandSpec[] = [
     "httpMethod": "GET",
     "path": "/v1/connections",
     "summary": "List connections",
-    "description": "A live key lists the stores connected to the workspace, with their status and catalog import. A test key lists the sandbox's fake stores, always connected. Connect a Shopify, PrestaShop or WooCommerce store from the dashboard.",
+    "description": "A live key lists the stores connected to the workspace, with their status and catalog import. A test key lists the sandbox's fake stores, always connected. client_ref keeps only one client's stores. Connect your own Shopify, PrestaShop or WooCommerce store from the dashboard, or a client's with POST /v1/connect-links.",
     "destructive": null,
-    "paramsIn": null,
+    "paramsIn": "query",
     "paginated": false,
-    "flags": []
+    "flags": [
+      {
+        "name": "client-ref",
+        "field": "client_ref",
+        "type": "string",
+        "required": false,
+        "description": "Only the stores of this client: the client_ref given when creating their connect link."
+      }
+    ]
+  },
+  {
+    "name": "connect:create",
+    "operationId": "connect.create",
+    "resource": "connect",
+    "method": "create",
+    "httpMethod": "POST",
+    "path": "/v1/connect-links",
+    "summary": "Create a connect link",
+    "description": "Creates a link with which one of your clients connects their own store, without a Meito account. They see who is asking, pick a platform, approve Meito there and come back to your return_url; the store then appears in GET /v1/stores with your client_ref. The link connects one store, once, and never touches another client's stores. A test key's link opens a simulated approval and gives the client a fake store of their own.",
+    "destructive": false,
+    "paramsIn": "body",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "client-ref",
+        "field": "client_ref",
+        "type": "string",
+        "required": true,
+        "description": "Your own ID for this client: up to 128 letters, digits, and _ . : -. Every store they connect carries it. Do not use a name or an email address."
+      },
+      {
+        "name": "return-url",
+        "field": "return_url",
+        "type": "string",
+        "required": true,
+        "description": "Where the client's browser goes when they finish: https://, or http://localhost while you develop. Meito adds meito_result, meito_link_id and, once connected, meito_store_id to its query."
+      },
+      {
+        "name": "brand-name",
+        "field": "brand_name",
+        "type": "string",
+        "required": false,
+        "description": "Your name as this client knows it, shown on the page instead of the one saved on the dashboard. A live link needs one of the two."
+      },
+      {
+        "name": "brand-logo-url",
+        "field": "brand_logo_url",
+        "type": "string",
+        "required": false,
+        "description": "An https:// image shown beside the name, instead of the one saved on the dashboard."
+      },
+      {
+        "name": "expires-in-minutes",
+        "field": "expires_in_minutes",
+        "type": "integer",
+        "required": false,
+        "description": "How long the link works: 5 to 1440 minutes, 60 by default."
+      }
+    ]
+  },
+  {
+    "name": "connect:read",
+    "operationId": "connect.read",
+    "resource": "connect",
+    "method": "read",
+    "httpMethod": "GET",
+    "path": "/v1/connect-links",
+    "summary": "Read a connect link",
+    "description": "Shows whether the client connected a store and which one. Check it when the client comes back: they can edit the address their browser opens, so do not trust the query parameters alone. Links are kept for 30 days after they expire.",
+    "destructive": null,
+    "paramsIn": "query",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "id",
+        "field": "id",
+        "type": "string",
+        "required": true,
+        "description": "The link's ID, from POST /v1/connect-links."
+      }
+    ]
   },
   {
     "name": "products:list",
