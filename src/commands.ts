@@ -145,11 +145,18 @@ export const COMMANDS: readonly CommandSpec[] = [
     "httpMethod": "GET",
     "path": "/v1/products",
     "summary": "List products",
-    "description": "Products from Meito's catalog copy of your stores: title, price, stock, SKU, barcode, the platform's ID and the match linking it to other stores. A live key reads the copy of the workspace's connected stores, filled by an import when a store is linked; a test key reads the sandbox's fake stores.",
+    "description": "Products from Meito's catalog copy of your stores: title, price, stock, SKU, barcode, the platform's ID and the match linking it to other stores. view=full adds description, photos, categories, product type and brand, to find what is missing or wrong before changing it with POST /v1/changes. A live key reads the copy of the workspace's connected stores, filled by an import when a store is linked; a test key reads the sandbox's fake stores.",
     "destructive": null,
     "paramsIn": "query",
     "paginated": true,
     "flags": [
+      {
+        "name": "id",
+        "field": "id",
+        "type": "string",
+        "required": false,
+        "description": "Only this product; the list is empty when there is none."
+      },
       {
         "name": "store-id",
         "field": "store_id",
@@ -169,7 +176,18 @@ export const COMMANDS: readonly CommandSpec[] = [
         "field": "limit",
         "type": "integer",
         "required": false,
-        "description": "Products per page, 1 to 100; 50 by default."
+        "description": "Products per page, 1 to 100; 50 by default. With view=full a page holds at most 50."
+      },
+      {
+        "name": "view",
+        "field": "view",
+        "type": "string",
+        "required": false,
+        "description": "full adds each product's details (description, photos, categories, product type, brand), which are long: ask for them when you need them. summary by default.",
+        "values": [
+          "summary",
+          "full"
+        ]
       }
     ]
   },
@@ -181,7 +199,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     "httpMethod": "GET",
     "path": "/v1/feeds",
     "summary": "Export a catalog feed",
-    "description": "One store's products as a catalog feed for Meta, TikTok or Pinterest, ready to upload in the channel's catalog manager. Columns: id (sku_id for TikTok), title, description, availability (in stock or out of stock), condition (always new), price (19.99 EUR), link, image_link, brand, item_group_id (the product a variant belongs to), gtin (the barcode, when it is all digits) and product_type (the merchant's own category, levels joined with ' > '). Built from Meito's catalog copy as of the store's last import, which Meito refreshes daily: a description falls back to the title and a brand to the store's name, and a product shoppers cannot see, or without an image or a price, is left out and listed in skipped. Shopify, WooCommerce and PrestaShop stores only: eBay and Etsy listings cannot be exported (their API terms), and Google Shopping is not a channel.",
+    "description": "One store's products as a catalog feed for Meta, TikTok or Pinterest, a page at a time, to upload in the channel's catalog manager. To give the channel one address it fetches by itself, create a feed link with POST /v1/feeds instead. Columns: id (sku_id for TikTok), title, description, availability (in stock or out of stock), condition (always new), price (19.99 EUR), link, image_link, brand, item_group_id (the product a variant belongs to), gtin (the barcode, when it is all digits) and product_type (the merchant's own category, levels joined with ' > '). Built from Meito's catalog copy as of the store's last import, which Meito refreshes daily: a description falls back to the title and a brand to the store's name, and a product shoppers cannot see, or without an image or a price, is left out and listed in skipped. Shopify, WooCommerce and PrestaShop stores only: eBay and Etsy listings cannot be exported (their API terms), and Google Shopping is not a channel.",
     "destructive": null,
     "paramsIn": "query",
     "paginated": false,
@@ -218,6 +236,139 @@ export const COMMANDS: readonly CommandSpec[] = [
         "type": "integer",
         "required": false,
         "description": "Products per page, 1 to 200; 100 by default."
+      }
+    ]
+  },
+  {
+    "name": "feeds:create",
+    "operationId": "feeds.create",
+    "resource": "feeds",
+    "method": "create",
+    "httpMethod": "POST",
+    "path": "/v1/feeds",
+    "summary": "Create a feed link",
+    "description": "Creates an address that a channel fetches by itself: the store's whole catalog as one CSV file for Meta, TikTok or Pinterest. Paste it as a scheduled feed in the channel's catalog manager. Meito builds the file again after each time it reads the store, at least once a day, and after each change you apply through Meito; if a refresh fails, the last good file stays. A store has one link per channel. Check the products first with GET /v1/feeds/check. eBay and Etsy listings cannot be exported (their API terms).",
+    "destructive": false,
+    "paramsIn": "body",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "store-id",
+        "field": "store_id",
+        "type": "string",
+        "required": true,
+        "description": "The store: a connection ID from GET /v1/connections (Shopify, WooCommerce or PrestaShop), or a sandbox store with a test key."
+      },
+      {
+        "name": "channel",
+        "field": "channel",
+        "type": "string",
+        "required": true,
+        "description": "meta (Facebook and Instagram catalogs), tiktok (TikTok Ads catalogs, not TikTok Shop) or pinterest (Pinterest catalogs).",
+        "values": [
+          "meta",
+          "tiktok",
+          "pinterest"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "feeds:check",
+    "operationId": "feeds.check",
+    "resource": "feeds",
+    "method": "check",
+    "httpMethod": "GET",
+    "path": "/v1/feeds/check",
+    "summary": "Check a catalog feed",
+    "description": "Lists the products of a store that a channel would refuse or limit, before you give it the feed: which field, why, and how to fix it. It checks Meito's copy of the store against the channel's published rules; it does not open images or product pages, so an image that is too small, or a price that differs from the page, shows only in the channel. No feed link is needed.",
+    "destructive": null,
+    "paramsIn": "query",
+    "paginated": true,
+    "flags": [
+      {
+        "name": "store-id",
+        "field": "store_id",
+        "type": "string",
+        "required": true,
+        "description": "The store to check: a connection ID from GET /v1/connections (Shopify, WooCommerce or PrestaShop), or a sandbox store with a test key."
+      },
+      {
+        "name": "channel",
+        "field": "channel",
+        "type": "string",
+        "required": true,
+        "description": "meta (Facebook and Instagram catalogs), tiktok (TikTok Ads catalogs, not TikTok Shop) or pinterest (Pinterest catalogs).",
+        "values": [
+          "meta",
+          "tiktok",
+          "pinterest"
+        ]
+      },
+      {
+        "name": "cursor",
+        "field": "cursor",
+        "type": "string",
+        "required": false,
+        "description": "next_cursor from the previous page."
+      },
+      {
+        "name": "limit",
+        "field": "limit",
+        "type": "integer",
+        "required": false,
+        "description": "Products checked per page, 1 to 200; 100 by default."
+      }
+    ]
+  },
+  {
+    "name": "feeds:list",
+    "operationId": "feeds.list",
+    "resource": "feeds",
+    "method": "list",
+    "httpMethod": "GET",
+    "path": "/v1/feeds/links",
+    "summary": "List feed links",
+    "description": "The feed links of this workspace, in the key's mode, each with its address, when its file was last built and last fetched, how many products are in it, and whether its last refresh worked.",
+    "destructive": null,
+    "paramsIn": "query",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "store-id",
+        "field": "store_id",
+        "type": "string",
+        "required": false,
+        "description": "Only this store's links."
+      },
+      {
+        "name": "client-ref",
+        "field": "client_ref",
+        "type": "string",
+        "required": false,
+        "description": "Only the stores of this client: the client_ref given when creating their connect link."
+      }
+    ]
+  },
+  {
+    "name": "feeds:delete",
+    "operationId": "feeds.delete",
+    "resource": "feeds",
+    "method": "delete",
+    "httpMethod": "POST",
+    "path": "/v1/feeds/delete",
+    "summary": "Delete a feed link",
+    "description": "The address stops working at once and its file is deleted. To replace an address that leaked, delete the link and create it again: the new one has another address, which you then paste in the channel. The channel keeps the products it already has until you change its feed there.",
+    "destructive": true,
+    "paramsIn": "body",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "id",
+        "field": "id",
+        "type": "string",
+        "required": true,
+        "description": "The feed link's id, from GET /v1/feeds/links."
       }
     ]
   },
@@ -355,7 +506,7 @@ export const COMMANDS: readonly CommandSpec[] = [
         "field": "store_id",
         "type": "string",
         "required": true,
-        "description": "The store to list on: an id from GET /v1/stores."
+        "description": "The store: an id from GET /v1/stores."
       }
     ]
   },
@@ -367,7 +518,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     "httpMethod": "GET",
     "path": "/v1/categories",
     "summary": "Find a category",
-    "description": "Categories of an eBay, Etsy, Amazon or TikTok Shop store that fit an item, for a create item's category_id. eBay and Amazon (whose categories are product types) suggest them from the words; on Etsy and TikTok Shop Meito matches the words against the platform's seller categories. Then read the category's attributes with GET /v1/categories/attributes. Shopify, WooCommerce and PrestaShop creates take no category (422).",
+    "description": "Categories of a store that fit an item, for a create item's category_id (eBay, Etsy, Amazon, TikTok Shop) or an update's category_ids (Shopify, WooCommerce). eBay and Amazon (whose categories are product types) suggest them from the words; on Etsy and TikTok Shop Meito matches the words against the platform's seller categories. On Shopify they come from its product taxonomy; on WooCommerce they are the store's own. For a create, then read the category's attributes with GET /v1/categories/attributes; Shopify, WooCommerce and PrestaShop creates take no category, and PrestaShop answers 422 here.",
     "destructive": null,
     "paramsIn": "query",
     "paginated": false,
@@ -377,7 +528,7 @@ export const COMMANDS: readonly CommandSpec[] = [
         "field": "store_id",
         "type": "string",
         "required": true,
-        "description": "The store to list on: an id from GET /v1/stores."
+        "description": "The store: an id from GET /v1/stores."
       },
       {
         "name": "q",
@@ -406,7 +557,7 @@ export const COMMANDS: readonly CommandSpec[] = [
         "field": "store_id",
         "type": "string",
         "required": true,
-        "description": "The store to list on: an id from GET /v1/stores."
+        "description": "The store: an id from GET /v1/stores."
       },
       {
         "name": "category-id",
@@ -425,7 +576,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     "httpMethod": "POST",
     "path": "/v1/changes",
     "summary": "Preview a change",
-    "description": "Every write to a store starts here. Meito reads the listings from the live store and returns the change unapplied: each item's values before and after, warnings, and whether a price drop of more than 30% needs confirming. Nothing is written until POST /v1/changes/apply. Show the preview to the user before applying it, or give them its url, where they can apply it themselves. A test key changes the sandbox; a live key changes a connected Shopify, WooCommerce, PrestaShop (8.0 or later), eBay, Etsy, Amazon or TikTok Shop store. A create on eBay, Etsy, Amazon or TikTok Shop also needs a category (GET /v1/categories), the category's required attributes (GET /v1/categories/attributes), at least one photo and, on eBay, a condition, on Etsy who and when made, on TikTok Shop the package weight; an Amazon create that names an asin needs none of these. from_product_id copies photos and description from a product in another store, and the store's settings (GET /v1/stores/settings) are filled in when the store has one of a kind. The preview checks all of it with the store and lists every problem at once, and its listing shows what will be created.",
+    "description": "Every write to a store starts here. Meito reads the listings from the live store and returns the change unapplied: each item's values before and after, warnings, and whether a price drop of more than 30% needs confirming. Nothing is written until POST /v1/changes/apply. Show the preview to the user before applying it, or give them its url, where they can apply it themselves. An update can also set a product's description, photos, category, product type, brand and barcode on Shopify and WooCommerce; a field the store's platform cannot take is refused with field_not_supported. A test key changes the sandbox; a live key changes a connected Shopify, WooCommerce, PrestaShop (8.0 or later), eBay, Etsy, Amazon or TikTok Shop store. A create on eBay, Etsy, Amazon or TikTok Shop also needs a category (GET /v1/categories), the category's required attributes (GET /v1/categories/attributes), at least one photo and, on eBay, a condition, on Etsy who and when made, on TikTok Shop the package weight; an Amazon create that names an asin needs none of these. from_product_id copies photos and description from a product in another store, and the store's settings (GET /v1/stores/settings) are filled in when the store has one of a kind. The preview checks all of it with the store and lists every problem at once, and its listing shows what will be created.",
     "destructive": false,
     "paramsIn": "body",
     "paginated": false,
@@ -442,7 +593,7 @@ export const COMMANDS: readonly CommandSpec[] = [
         "field": "items",
         "type": "json",
         "required": true,
-        "description": "1 to 250 items, at most 50 of them create. update changes a product's title, price or stock; create adds a new product and listing (on Shopify it is published to the Online Store, and a not_published warning says when the store cannot publish it); end ends a product's listing; relist makes an ended listing active again (a relist_notice warning says when the platform does more: eBay relists as a new listing with a new item number). A change of more than 50 items is applied in the background by a job."
+        "description": "1 to 250 items, at most 50 of them create. update changes a product's title, price, stock, description, photos, category, product type, brand or barcode (the last six on Shopify and WooCommerce, in at most 100 items); create adds a new product and listing (on Shopify it is published to the Online Store, and a not_published warning says when the store cannot publish it); end ends a product's listing; relist makes an ended listing active again (a relist_notice warning says when the platform does more: eBay relists as a new listing with a new item number). A change of more than 50 items, or of more than 10 that set those six, is applied in the background by a job."
       }
     ]
   },
@@ -497,7 +648,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     "httpMethod": "POST",
     "path": "/v1/changes/apply",
     "summary": "Apply a change",
-    "description": "Applies a previewed change once the user has confirmed it. Meito reads the listings again first: if the store changed since the preview, nothing is written and the change becomes stale (preview again). A change of up to 50 items is applied in this request and each item's result is returned. A bigger one is applied in the background: the answer is the change with status applying and a job_id, the job starts within 30 minutes (Meito runs background work every 30 minutes) and writes at the store's rate limit, and GET /v1/jobs?id= shows its progress while GET /v1/changes?id= shows each item's result. A store applies one change at a time, so each change reads the store only after the one before it has written: while another change of the store is being applied (in a request, or in the background until its job ends), apply answers a retryable 409 store_busy and the preview stays valid. A change applies once; a retry with the same Idempotency-Key returns the first result. When the platform does not confirm a write, the answer is a retryable 503 change_outcome_unknown: the change keeps its store for a minute, since the platform may still run the write, then apply the same change again and Meito finishes it from what the store holds.",
+    "description": "Applies a previewed change once the user has confirmed it. Meito reads the listings again first: if the store changed since the preview, nothing is written and the change becomes stale (preview again). A change of up to 50 items (10 when they set descriptions, photos, categories, product types, brands or barcodes) is applied in this request and each item's result is returned. A bigger one is applied in the background: the answer is the change with status applying and a job_id, the job starts within 30 minutes (Meito runs background work every 30 minutes) and writes at the store's rate limit, and GET /v1/jobs?id= shows its progress while GET /v1/changes?id= shows each item's result. A store applies one change at a time, so each change reads the store only after the one before it has written: while another change of the store is being applied (in a request, or in the background until its job ends), apply answers a retryable 409 store_busy and the preview stays valid. A change applies once; a retry with the same Idempotency-Key returns the first result. When the platform does not confirm a write, the answer is a retryable 503 change_outcome_unknown: the change keeps its store for a minute, since the platform may still run the write, then apply the same change again and Meito finishes it from what the store holds.",
     "destructive": true,
     "paramsIn": "body",
     "paginated": false,
@@ -526,7 +677,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     "httpMethod": "POST",
     "path": "/v1/changes/undo",
     "summary": "Preview an undo",
-    "description": "Previews the reversal of an applied change as a new change, which POST /v1/changes/apply applies like any other. Only items the store still holds as the change left them are reversed; the others are listed in warnings as not_undone. Undoing a created listing ends it (it is not deleted); undoing an end relists it.",
+    "description": "Previews the reversal of an applied change as a new change, which POST /v1/changes/apply applies like any other. Only items the store still holds as the change left them are reversed; the others are listed in warnings as not_undone. Every field goes back to what the store held, photos included: a photo removed on WooCommerce stays in its media library, and undo puts it back from there. Undoing a created listing ends it (it is not deleted); undoing an end relists it.",
     "destructive": false,
     "paramsIn": "body",
     "paginated": false,
@@ -559,6 +710,64 @@ export const COMMANDS: readonly CommandSpec[] = [
         "type": "string",
         "required": true,
         "description": "The job's id: job_id of a change applied in the background."
+      }
+    ]
+  },
+  {
+    "name": "webhooks:list",
+    "operationId": "webhooks.list",
+    "resource": "webhooks",
+    "method": "list",
+    "httpMethod": "GET",
+    "path": "/v1/webhooks",
+    "summary": "Read your webhook address",
+    "description": "The address that receives this workspace's events, with when it last accepted one and its latest failure. A live key reads the one for your connected stores, a test key the one for the sandbox.",
+    "destructive": null,
+    "paramsIn": null,
+    "paginated": false,
+    "flags": []
+  },
+  {
+    "name": "webhooks:create",
+    "operationId": "webhooks.create",
+    "resource": "webhooks",
+    "method": "create",
+    "httpMethod": "POST",
+    "path": "/v1/webhooks",
+    "summary": "Set your webhook address",
+    "description": "Meito posts an event to this address when a product or its stock changes in a store, and when a change you asked for is applied or fails. A workspace has one address for live keys and one for test keys; delete the current one to use another. The answer holds the signing secret, shown only once. Shopify and WooCommerce tell Meito of a change, usually within a minute or two; other stores' changes arrive when Meito next reads them.",
+    "destructive": false,
+    "paramsIn": "body",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "url",
+        "field": "url",
+        "type": "string",
+        "required": true,
+        "description": "A public https:// address of your server. Addresses inside private networks are refused."
+      }
+    ]
+  },
+  {
+    "name": "webhooks:delete",
+    "operationId": "webhooks.delete",
+    "resource": "webhooks",
+    "method": "delete",
+    "httpMethod": "POST",
+    "path": "/v1/webhooks/delete",
+    "summary": "Delete your webhook address",
+    "description": "Stops the events and drops the ones not delivered yet. A new address gets a new secret.",
+    "destructive": true,
+    "paramsIn": "body",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "id",
+        "field": "id",
+        "type": "string",
+        "required": true,
+        "description": "The address's id, from GET /v1/webhooks."
       }
     ]
   },
