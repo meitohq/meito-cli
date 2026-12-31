@@ -1058,6 +1058,32 @@ export const COMMANDS: readonly CommandSpec[] = [
     ]
   },
   {
+    "name": "billing:read",
+    "operationId": "billing.read",
+    "resource": "billing",
+    "method": "read",
+    "httpMethod": "GET",
+    "path": "/v1/billing",
+    "summary": "Read the bill",
+    "description": "What a month costs and which client each part belongs to, so an agency can pass it on. Stores are counted once a day while they are connected, and the month is charged when it ends. Shopify stores cost nothing for now. A test key answers with a made-up bill for the sandbox's stores.",
+    "destructive": null,
+    "paramsIn": "query",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "period",
+        "field": "period",
+        "type": "string",
+        "required": false,
+        "description": "This UTC month (the default) or the one before.",
+        "values": [
+          "current",
+          "previous"
+        ]
+      }
+    ]
+  },
+  {
     "name": "webhooks:list",
     "operationId": "webhooks.list",
     "resource": "webhooks",
