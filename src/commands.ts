@@ -199,7 +199,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     "httpMethod": "GET",
     "path": "/v1/feeds",
     "summary": "Export a catalog feed",
-    "description": "One store's products as a catalog feed for Meta, TikTok or Pinterest, a page at a time, to upload in the channel's catalog manager. To give the channel one address it fetches by itself, create a feed link with POST /v1/feeds instead. Columns: id (sku_id for TikTok), title, description, availability (in stock or out of stock), condition (always new), price (19.99 EUR), link, image_link, brand, item_group_id (the product a variant belongs to), gtin (the barcode, when it is all digits) and product_type (the merchant's own category, levels joined with ' > '). Built from Meito's catalog copy as of the store's last import, which Meito refreshes daily: a description falls back to the title and a brand to the store's name, and a product shoppers cannot see, or without an image or a price, is left out and listed in skipped. Shopify, WooCommerce and PrestaShop stores only: eBay and Etsy listings cannot be exported (their API terms), and Google Shopping is not a channel.",
+    "description": "One store's products as a catalog feed for Meta, TikTok or Pinterest, a page at a time, to upload in the channel's catalog manager. To give the channel one address it fetches by itself, create a feed link with POST /v1/feeds instead. Columns: id (sku_id for TikTok), title, description, availability (in stock or out of stock), condition (always new), price (19.99 EUR), link, image_link, brand, item_group_id (the product a variant belongs to), gtin (the barcode, when it is all digits) and product_type (the merchant's own category, levels joined with ' > '). Built from Meito's catalog copy as of the store's last import, which Meito refreshes daily: a description falls back to the title and a brand to the store's name, and a product shoppers cannot see, or without an image or a price, is left out and listed in skipped. The feed's rules (POST /v1/feeds/rules) are followed. Shopify, WooCommerce and PrestaShop stores only: eBay and Etsy listings cannot be exported (their API terms), and Google Shopping is not a channel.",
     "destructive": null,
     "paramsIn": "query",
     "paginated": false,
@@ -369,6 +369,132 @@ export const COMMANDS: readonly CommandSpec[] = [
         "type": "string",
         "required": true,
         "description": "The feed link's id, from GET /v1/feeds/links."
+      }
+    ]
+  },
+  {
+    "name": "rules:read",
+    "operationId": "rules.read",
+    "resource": "rules",
+    "method": "read",
+    "httpMethod": "GET",
+    "path": "/v1/feeds/rules",
+    "summary": "Read a feed's rules",
+    "description": "The rules and hand-edited products that one store's feed for one channel follows now, and the last changes to them.",
+    "destructive": null,
+    "paramsIn": "query",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "store-id",
+        "field": "store_id",
+        "type": "string",
+        "required": true,
+        "description": "The store, as for GET /v1/feeds."
+      },
+      {
+        "name": "channel",
+        "field": "channel",
+        "type": "string",
+        "required": true,
+        "description": "meta (Facebook and Instagram catalogs), tiktok (TikTok Ads catalogs, not TikTok Shop) or pinterest (Pinterest catalogs).",
+        "values": [
+          "meta",
+          "tiktok",
+          "pinterest"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "rules:preview",
+    "operationId": "rules.preview",
+    "resource": "rules",
+    "method": "preview",
+    "httpMethod": "POST",
+    "path": "/v1/feeds/rules",
+    "summary": "Preview feed rules",
+    "description": "Changes what one store's feed for one channel says, without touching the store: leave products out by a condition, rewrite the title, description, brand or product_type from a template, or set one product's values by hand. This call changes nothing yet: it runs the rules on the store's products and answers how many change, with examples before and after. Show that to the user, then apply it with POST /v1/feeds/rules/apply within an hour. Rules run the same way every time the feed is built, new products included. When the whole store was checked, a product_id that is not in it is refused (product_not_found).",
+    "destructive": false,
+    "paramsIn": "body",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "store-id",
+        "field": "store_id",
+        "type": "string",
+        "required": true,
+        "description": "The store, as for GET /v1/feeds."
+      },
+      {
+        "name": "channel",
+        "field": "channel",
+        "type": "string",
+        "required": true,
+        "description": "meta (Facebook and Instagram catalogs), tiktok (TikTok Ads catalogs, not TikTok Shop) or pinterest (Pinterest catalogs).",
+        "values": [
+          "meta",
+          "tiktok",
+          "pinterest"
+        ]
+      },
+      {
+        "name": "rules",
+        "field": "rules",
+        "type": "json",
+        "required": false,
+        "description": "The feed's whole list of rules, at most 50, replacing the ones it has: read them first with GET /v1/feeds/rules to add to them. An empty list removes them all; left out, they stay."
+      },
+      {
+        "name": "products",
+        "field": "products",
+        "type": "json",
+        "required": false,
+        "description": "Products to edit by hand, each replacing the edit that product had. An entry with only product_id removes its edit. Products not named keep theirs. At most 200 at a time and 1000 in a feed."
+      }
+    ]
+  },
+  {
+    "name": "rules:apply",
+    "operationId": "rules.apply",
+    "resource": "rules",
+    "method": "apply",
+    "httpMethod": "POST",
+    "path": "/v1/feeds/rules/apply",
+    "summary": "Apply feed rules",
+    "description": "Makes a previewed change the feed's rules. GET /v1/feeds and GET /v1/feeds/check follow it at once, and a feed link's file is built again now, or within half an hour for a very large store; when the rules leave no product, the link keeps its last file. The channel sees it the next time it fetches the link. The store is not written to. Refused when the feed's rules changed after the preview.",
+    "destructive": true,
+    "paramsIn": "body",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "id",
+        "field": "id",
+        "type": "string",
+        "required": true,
+        "description": "The change's id, from POST /v1/feeds/rules or its history."
+      }
+    ]
+  },
+  {
+    "name": "rules:undo",
+    "operationId": "rules.undo",
+    "resource": "rules",
+    "method": "undo",
+    "httpMethod": "POST",
+    "path": "/v1/feeds/rules/undo",
+    "summary": "Undo feed rules",
+    "description": "Previews going back to the rules and hand edits the feed had before an applied change; apply the answer with POST /v1/feeds/rules/apply. Only what the feed follows now can be undone: undo newer changes first.",
+    "destructive": false,
+    "paramsIn": "body",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "id",
+        "field": "id",
+        "type": "string",
+        "required": true,
+        "description": "The change's id, from POST /v1/feeds/rules or its history."
       }
     ]
   },
