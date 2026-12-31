@@ -314,7 +314,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     "httpMethod": "GET",
     "path": "/v1/feeds",
     "summary": "Export a catalog feed",
-    "description": "One store's products as a catalog feed for Meta, TikTok or Pinterest, a page at a time, to upload in the channel's catalog manager. To give the channel one address it fetches by itself, create a feed link with POST /v1/feeds instead. Columns: id (sku_id for TikTok), title, description, availability (in stock or out of stock), condition (always new), price (19.99 EUR), link, image_link, brand, item_group_id (the product a variant belongs to), gtin (the barcode, when it is all digits) and product_type (the merchant's own category, levels joined with ' > '). Built from Meito's catalog copy as of the store's last import, which Meito refreshes daily: a description falls back to the title and a brand to the store's name, and a product shoppers cannot see, or without an image or a price, is left out and listed in skipped. The feed's rules (POST /v1/feeds/rules) are followed. Shopify, WooCommerce and PrestaShop stores only: eBay and Etsy listings cannot be exported (their API terms), and Google Shopping is not a channel.",
+    "description": "One store's products as a catalog feed for Meta, TikTok, Pinterest or Google, a page at a time, to upload in the channel's catalog manager. To give the channel one address it fetches by itself, create a feed link with POST /v1/feeds instead. Columns: id (sku_id for TikTok), title, description, availability (in stock or out of stock), condition (always new), price (19.99 EUR), link, image_link, brand, item_group_id (the product a variant belongs to), gtin (the barcode, when it is all digits) and product_type (the merchant's own category, levels joined with ' > '). Google's file is tab-separated, says in_stock or out_of_stock, and adds mpn, identifier_exists, google_product_category, item_group_title, variant_option, color, size, gender, age_group, material and pattern. Built from Meito's catalog copy as of the store's last import, which Meito refreshes daily: a description falls back to the title and a brand to the store's name (not for Google), and a product shoppers cannot see, or without an image or a price, is left out and listed in skipped. The feed's rules (POST /v1/feeds/rules) are followed. Shopify, WooCommerce and PrestaShop stores only: eBay and Etsy listings cannot be exported (their API terms).",
     "destructive": null,
     "paramsIn": "query",
     "paginated": false,
@@ -331,11 +331,12 @@ export const COMMANDS: readonly CommandSpec[] = [
         "field": "channel",
         "type": "string",
         "required": true,
-        "description": "meta (Facebook and Instagram catalogs), tiktok (TikTok Ads catalogs, not TikTok Shop) or pinterest (Pinterest catalogs).",
+        "description": "meta (Facebook and Instagram catalogs), tiktok (TikTok Ads catalogs, not TikTok Shop), pinterest (Pinterest catalogs) or google (Google Merchant Center, for Google Shopping).",
         "values": [
           "meta",
           "tiktok",
-          "pinterest"
+          "pinterest",
+          "google"
         ]
       },
       {
@@ -362,7 +363,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     "httpMethod": "POST",
     "path": "/v1/feeds",
     "summary": "Create a feed link",
-    "description": "Creates an address that a channel fetches by itself: the store's whole catalog as one CSV file for Meta, TikTok or Pinterest. Paste it as a scheduled feed in the channel's catalog manager. Meito builds the file again after each time it reads the store, at least once a day, and after each change you apply through Meito; if a refresh fails, the last good file stays. A store has one link per channel. Check the products first with GET /v1/feeds/check. eBay and Etsy listings cannot be exported (their API terms).",
+    "description": "Creates an address that a channel fetches by itself: the store's whole catalog as one file for Meta, TikTok, Pinterest or Google (CSV, tab-separated for Google). Paste it as a scheduled feed in the channel's catalog manager, or as a product source in Google Merchant Center. Meito builds the file again after each time it reads the store, at least once a day, and after each change you apply through Meito; if a refresh fails, the last good file stays. A store has one link per channel. Check the products first with GET /v1/feeds/check. eBay and Etsy listings cannot be exported (their API terms).",
     "destructive": false,
     "paramsIn": "body",
     "paginated": false,
@@ -379,11 +380,12 @@ export const COMMANDS: readonly CommandSpec[] = [
         "field": "channel",
         "type": "string",
         "required": true,
-        "description": "meta (Facebook and Instagram catalogs), tiktok (TikTok Ads catalogs, not TikTok Shop) or pinterest (Pinterest catalogs).",
+        "description": "meta (Facebook and Instagram catalogs), tiktok (TikTok Ads catalogs, not TikTok Shop), pinterest (Pinterest catalogs) or google (Google Merchant Center, for Google Shopping).",
         "values": [
           "meta",
           "tiktok",
-          "pinterest"
+          "pinterest",
+          "google"
         ]
       }
     ]
@@ -413,11 +415,12 @@ export const COMMANDS: readonly CommandSpec[] = [
         "field": "channel",
         "type": "string",
         "required": true,
-        "description": "meta (Facebook and Instagram catalogs), tiktok (TikTok Ads catalogs, not TikTok Shop) or pinterest (Pinterest catalogs).",
+        "description": "meta (Facebook and Instagram catalogs), tiktok (TikTok Ads catalogs, not TikTok Shop), pinterest (Pinterest catalogs) or google (Google Merchant Center, for Google Shopping).",
         "values": [
           "meta",
           "tiktok",
-          "pinterest"
+          "pinterest",
+          "google"
         ]
       },
       {
@@ -512,11 +515,12 @@ export const COMMANDS: readonly CommandSpec[] = [
         "field": "channel",
         "type": "string",
         "required": true,
-        "description": "meta (Facebook and Instagram catalogs), tiktok (TikTok Ads catalogs, not TikTok Shop) or pinterest (Pinterest catalogs).",
+        "description": "meta (Facebook and Instagram catalogs), tiktok (TikTok Ads catalogs, not TikTok Shop), pinterest (Pinterest catalogs) or google (Google Merchant Center, for Google Shopping).",
         "values": [
           "meta",
           "tiktok",
-          "pinterest"
+          "pinterest",
+          "google"
         ]
       }
     ]
@@ -529,7 +533,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     "httpMethod": "POST",
     "path": "/v1/feeds/rules",
     "summary": "Preview feed rules",
-    "description": "Changes what one store's feed for one channel says, without touching the store: leave products out by a condition, rewrite the title, description, brand or product_type from a template, or set one product's values by hand. This call changes nothing yet: it runs the rules on the store's products and answers how many change, with examples before and after. Show that to the user, then apply it with POST /v1/feeds/rules/apply within an hour. Rules run the same way every time the feed is built, new products included. When the whole store was checked, a product_id that is not in it is refused (product_not_found).",
+    "description": "Changes what one store's feed for one channel says, without touching the store: leave products out by a condition, rewrite the title, description, brand or product_type from a template, or set one product's values by hand. For Google, rules and edits also set google_product_category, mpn, identifier_exists, color, size, gender and age_group. This call changes nothing yet: it runs the rules on the store's products and answers how many change, with examples before and after. Show that to the user, then apply it with POST /v1/feeds/rules/apply within an hour. Rules run the same way every time the feed is built, new products included. When the whole store was checked, a product_id that is not in it is refused (product_not_found).",
     "destructive": false,
     "paramsIn": "body",
     "paginated": false,
@@ -546,11 +550,12 @@ export const COMMANDS: readonly CommandSpec[] = [
         "field": "channel",
         "type": "string",
         "required": true,
-        "description": "meta (Facebook and Instagram catalogs), tiktok (TikTok Ads catalogs, not TikTok Shop) or pinterest (Pinterest catalogs).",
+        "description": "meta (Facebook and Instagram catalogs), tiktok (TikTok Ads catalogs, not TikTok Shop), pinterest (Pinterest catalogs) or google (Google Merchant Center, for Google Shopping).",
         "values": [
           "meta",
           "tiktok",
-          "pinterest"
+          "pinterest",
+          "google"
         ]
       },
       {
