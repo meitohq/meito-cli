@@ -192,6 +192,121 @@ export const COMMANDS: readonly CommandSpec[] = [
     ]
   },
   {
+    "name": "orders:list",
+    "operationId": "orders.list",
+    "resource": "orders",
+    "method": "list",
+    "httpMethod": "GET",
+    "path": "/v1/orders",
+    "summary": "List orders",
+    "description": "Orders of your Shopify and WooCommerce stores in one shape: items, totals, status and dates, each item with its product in GET /v1/products. They never carry the buyer's name, email, address or phone: Meito does not ask the store for them. Meito reads the orders from the stores while you wait and keeps no copy, so what you get is current. Newest first across stores, at most 20 stores at once: with more, pass store_id or client_ref. Shopify stores have to let Meito read their orders, which Meito's Shopify app does not ask for yet: until then they are in stores_left_out as permission_missing. Shopify gives apps the last 60 days of orders. PrestaShop, eBay and the other platforms come later; their stores are named in stores_left_out. New orders also arrive as the webhook event order.created. A test key reads made-up orders.",
+    "destructive": null,
+    "paramsIn": "query",
+    "paginated": true,
+    "flags": [
+      {
+        "name": "id",
+        "field": "id",
+        "type": "string",
+        "required": false,
+        "description": "Only this order; the list is empty when there is none."
+      },
+      {
+        "name": "store-id",
+        "field": "store_id",
+        "type": "string",
+        "required": false,
+        "description": "Only this store's orders: a connection ID from GET /v1/connections, or a sandbox store with a test key."
+      },
+      {
+        "name": "client-ref",
+        "field": "client_ref",
+        "type": "string",
+        "required": false,
+        "description": "Only the stores of this client: the client_ref given when creating their connect link."
+      },
+      {
+        "name": "status",
+        "field": "status",
+        "type": "string",
+        "required": false,
+        "description": "Only orders with this status now.",
+        "values": [
+          "unpaid",
+          "to_fulfill",
+          "fulfilled",
+          "refunded",
+          "cancelled",
+          "other"
+        ]
+      },
+      {
+        "name": "created-from",
+        "field": "created_from",
+        "type": "string",
+        "required": false,
+        "description": "Only orders placed at or after this time (ISO 8601)."
+      },
+      {
+        "name": "created-to",
+        "field": "created_to",
+        "type": "string",
+        "required": false,
+        "description": "Only orders placed at or before this time (ISO 8601)."
+      },
+      {
+        "name": "cursor",
+        "field": "cursor",
+        "type": "string",
+        "required": false,
+        "description": "next_cursor from the previous page."
+      },
+      {
+        "name": "limit",
+        "field": "limit",
+        "type": "integer",
+        "required": false,
+        "description": "Orders per page, 1 to 50; 20 by default. A page can hold fewer, even none, while next_cursor is set."
+      }
+    ]
+  },
+  {
+    "name": "orders:simulate",
+    "operationId": "orders.simulate",
+    "resource": "orders",
+    "method": "simulate",
+    "httpMethod": "POST",
+    "path": "/v1/orders/simulate",
+    "summary": "Place a test order",
+    "description": "Sells a product in a sandbox store, as a buyer would: the order appears in GET /v1/orders, the stock goes down, and order.created and stock.changed go to your test webhook address. Test keys only; it never touches a real store.",
+    "destructive": false,
+    "paramsIn": "body",
+    "paginated": false,
+    "flags": [
+      {
+        "name": "store-id",
+        "field": "store_id",
+        "type": "string",
+        "required": true,
+        "description": "The sandbox store that sells: sandbox-store-1, or a client's fake Shopify store."
+      },
+      {
+        "name": "product-id",
+        "field": "product_id",
+        "type": "string",
+        "required": false,
+        "description": "What is sold; a product in stock when absent."
+      },
+      {
+        "name": "quantity",
+        "field": "quantity",
+        "type": "integer",
+        "required": false,
+        "description": "Units sold; 1 by default."
+      }
+    ]
+  },
+  {
     "name": "feeds:read",
     "operationId": "feeds.read",
     "resource": "feeds",
@@ -861,7 +976,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     "httpMethod": "POST",
     "path": "/v1/webhooks",
     "summary": "Set your webhook address",
-    "description": "Meito posts an event to this address when a product or its stock changes in a store, and when a change you asked for is applied or fails. A workspace has one address for live keys and one for test keys; delete the current one to use another. The answer holds the signing secret, shown only once. Shopify and WooCommerce tell Meito of a change, usually within a minute or two; other stores' changes arrive when Meito next reads them.",
+    "description": "Meito posts an event to this address when a product or its stock changes in a store, when a WooCommerce store gets an order (a Shopify store too, once it lets Meito read its orders), and when a change you asked for is applied or fails. A workspace has one address for live keys and one for test keys; delete the current one to use another. The answer holds the signing secret, shown only once. Shopify and WooCommerce tell Meito of a change, usually within a minute or two; other stores' changes arrive when Meito next reads them.",
     "destructive": false,
     "paramsIn": "body",
     "paginated": false,
