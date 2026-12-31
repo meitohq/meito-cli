@@ -199,7 +199,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     "httpMethod": "GET",
     "path": "/v1/orders",
     "summary": "List orders",
-    "description": "Orders of your Shopify and WooCommerce stores in one shape: items, totals, status and dates, each item with its product in GET /v1/products. They never carry the buyer's name, email, address or phone: Meito does not ask the store for them. Meito reads the orders from the stores while you wait and keeps no copy, so what you get is current. Newest first across stores, at most 20 stores at once: with more, pass store_id or client_ref. Shopify stores have to let Meito read their orders, which Meito's Shopify app does not ask for yet: until then they are in stores_left_out as permission_missing. Shopify gives apps the last 60 days of orders. PrestaShop, eBay and the other platforms come later; their stores are named in stores_left_out. New orders also arrive as the webhook event order.created. A test key reads made-up orders.",
+    "description": "Orders of your Shopify, WooCommerce, PrestaShop and eBay stores in one shape: items, totals, status and dates, each item with its product in GET /v1/products. They never carry the buyer's name, email, address or phone: Meito does not ask the store for them. Meito reads the orders from the stores while you wait and keeps no copy, so what you get is current. Newest first across stores, at most 20 stores at once: with more, pass store_id or client_ref. Shopify stores have to let Meito read their orders, which Meito's Shopify app does not ask for yet: until then they are in stores_left_out as permission_missing. Shopify gives apps the last 60 days of orders, eBay the last 90. A PrestaShop store's key has to allow View on orders, order_details, order_states and order_slip; until it does, the store is in stores_left_out as permission_missing. eBay limits the calls all Meito users make together, so an eBay store can be unavailable until the next day once it has used its share. Etsy, Amazon and TikTok Shop stores are named in stores_left_out. New orders also arrive as the webhook event order.created. A test key reads made-up orders.",
     "destructive": null,
     "paramsIn": "query",
     "paginated": true,
@@ -288,7 +288,7 @@ export const COMMANDS: readonly CommandSpec[] = [
         "field": "store_id",
         "type": "string",
         "required": true,
-        "description": "The sandbox store that sells: sandbox-store-1, or a client's fake Shopify store."
+        "description": "The sandbox store that sells: sandbox-store-1, sandbox-store-2, or a client's fake Shopify or eBay store."
       },
       {
         "name": "product-id",
@@ -784,7 +784,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     "httpMethod": "POST",
     "path": "/v1/stock-syncs",
     "summary": "Start stock sync",
-    "description": "From now on, when the stock of a matched product changes in one store, Meito writes the same change to the others without asking, until you stop it. Get the user's agreement first. Every store must hold the same stock to start; one that differs is refused with each store's number, so set them equal with a change and start again. Sales in several stores at once are added up. Meito stops a match by itself, and says why, when it cannot tell the right number. Works on Shopify and WooCommerce stores, and on every sandbox store. It shortens the time in which two stores can sell the same last item; it cannot rule it out.",
+    "description": "From now on, when the stock of a matched product changes in one store, Meito writes the same change to the others without asking, until you stop it. Get the user's agreement first. Every store must hold the same stock to start; one that differs is refused with each store's number, so set them equal with a change and start again. Sales in several stores at once are added up. Meito stops a match by itself, and says why, when it cannot tell the right number. Works on Shopify, WooCommerce, PrestaShop and eBay stores, and on every sandbox store. Shopify and WooCommerce tell Meito of a sale; Meito checks PrestaShop and eBay about every half hour, so a sale there takes that long to reach the others. It shortens the time in which two stores can sell the same last item; it cannot rule it out.",
     "destructive": true,
     "paramsIn": "body",
     "paginated": false,
@@ -857,7 +857,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     "httpMethod": "GET",
     "path": "/v1/categories",
     "summary": "Find a category",
-    "description": "Categories of a store that fit an item, for a create item's category_id (eBay, Etsy, Amazon, TikTok Shop) or an update's category_ids (Shopify, WooCommerce). eBay and Amazon (whose categories are product types) suggest them from the words; on Etsy and TikTok Shop Meito matches the words against the platform's seller categories. On Shopify they come from its product taxonomy; on WooCommerce they are the store's own. For a create, then read the category's attributes with GET /v1/categories/attributes; Shopify, WooCommerce and PrestaShop creates take no category, and PrestaShop answers 422 here.",
+    "description": "Categories of a store that fit an item, for a create item's category_id (eBay, Etsy, Amazon, TikTok Shop) or an update's category_ids (Shopify, WooCommerce, PrestaShop, eBay). eBay and Amazon (whose categories are product types) suggest them from the words; on Etsy and TikTok Shop Meito matches the words against the platform's seller categories. On Shopify they come from its product taxonomy; on WooCommerce and PrestaShop they are the store's own. For a create, then read the category's attributes with GET /v1/categories/attributes; Shopify, WooCommerce and PrestaShop creates take no category.",
     "destructive": null,
     "paramsIn": "query",
     "paginated": false,
@@ -915,7 +915,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     "httpMethod": "POST",
     "path": "/v1/changes",
     "summary": "Preview a change",
-    "description": "Every write to a store starts here. Meito reads the listings from the live store and returns the change unapplied: each item's values before and after, warnings, and whether a price drop of more than 30% needs confirming. Nothing is written until POST /v1/changes/apply. Show the preview to the user before applying it, or give them its url, where they can apply it themselves. An update can also set a product's description, photos, category, product type, brand and barcode on Shopify and WooCommerce; a field the store's platform cannot take is refused with field_not_supported. A test key changes the sandbox; a live key changes a connected Shopify, WooCommerce, PrestaShop (8.0 or later), eBay, Etsy, Amazon or TikTok Shop store. A create on eBay, Etsy, Amazon or TikTok Shop also needs a category (GET /v1/categories), the category's required attributes (GET /v1/categories/attributes), at least one photo and, on eBay, a condition, on Etsy who and when made, on TikTok Shop the package weight; an Amazon create that names an asin needs none of these. from_product_id copies photos and description from a product in another store, and the store's settings (GET /v1/stores/settings) are filled in when the store has one of a kind. The preview checks all of it with the store and lists every problem at once, and its listing shows what will be created.",
+    "description": "Every write to a store starts here. Meito reads the listings from the live store and returns the change unapplied: each item's values before and after, warnings, and whether a price drop of more than 30% needs confirming. Nothing is written until POST /v1/changes/apply. Show the preview to the user before applying it, or give them its url, where they can apply it themselves. An update can also set a product's description, photos, category, product type, brand and barcode on Shopify, WooCommerce, PrestaShop and eBay (a product type only on Shopify); a field the store's platform cannot take is refused with field_not_supported. A test key changes the sandbox; a live key changes a connected Shopify, WooCommerce, PrestaShop (8.0 or later), eBay, Etsy, Amazon or TikTok Shop store. A create on eBay, Etsy, Amazon or TikTok Shop also needs a category (GET /v1/categories), the category's required attributes (GET /v1/categories/attributes), at least one photo and, on eBay, a condition, on Etsy who and when made, on TikTok Shop the package weight; an Amazon create that names an asin needs none of these. from_product_id copies photos and description from a product in another store, and the store's settings (GET /v1/stores/settings) are filled in when the store has one of a kind. The preview checks all of it with the store and lists every problem at once, and its listing shows what will be created.",
     "destructive": false,
     "paramsIn": "body",
     "paginated": false,
@@ -932,7 +932,7 @@ export const COMMANDS: readonly CommandSpec[] = [
         "field": "items",
         "type": "json",
         "required": true,
-        "description": "1 to 250 items, at most 50 of them create. update changes a product's title, price, stock, description, photos, category, product type, brand or barcode (the last six on Shopify and WooCommerce, in at most 100 items); create adds a new product and listing (on Shopify it is published to the Online Store, and a not_published warning says when the store cannot publish it); end ends a product's listing; relist makes an ended listing active again (a relist_notice warning says when the platform does more: eBay relists as a new listing with a new item number). A change of more than 50 items, or of more than 10 that set those six, is applied in the background by a job."
+        "description": "1 to 250 items, at most 50 of them create. update changes a product's title, price, stock, description, photos, category, product type, brand or barcode (the last six on Shopify, WooCommerce, PrestaShop and eBay, in at most 100 items); create adds a new product and listing (on Shopify it is published to the Online Store, and a not_published warning says when the store cannot publish it); end ends a product's listing; relist makes an ended listing active again (a relist_notice warning says when the platform does more: eBay relists as a new listing with a new item number). A change of more than 50 items, or of more than 10 that set those six, is applied in the background by a job."
       }
     ]
   },
@@ -1074,7 +1074,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     "httpMethod": "POST",
     "path": "/v1/webhooks",
     "summary": "Set your webhook address",
-    "description": "Meito posts an event to this address when a product or its stock changes in a store, when a WooCommerce store gets an order (a Shopify store too, once it lets Meito read its orders), when a change you asked for is applied or fails, and when a stock sync stops by itself. A workspace has one address for live keys and one for test keys; delete the current one to use another. The answer holds the signing secret, shown only once. Shopify and WooCommerce tell Meito of a change, usually within a minute or two; other stores' changes arrive when Meito next reads them.",
+    "description": "Meito posts an event to this address when a product or its stock changes in a store, when a WooCommerce, PrestaShop or eBay store gets an order (a Shopify store too, once it lets Meito read its orders), when a change you asked for is applied or fails, and when a stock sync stops by itself. A workspace has one address for live keys and one for test keys; delete the current one to use another. The answer holds the signing secret, shown only once. Shopify and WooCommerce tell Meito of a change, usually within a minute or two. PrestaShop and eBay stores do not, so Meito checks them about every half hour. Other stores' changes arrive when Meito next reads them.",
     "destructive": false,
     "paramsIn": "body",
     "paginated": false,
