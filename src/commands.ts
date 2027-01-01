@@ -992,7 +992,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     "httpMethod": "POST",
     "path": "/v1/changes/apply",
     "summary": "Apply a change",
-    "description": "Applies a previewed change, once the user has agreed. If the store changed since the preview, nothing is written and the change becomes stale: preview again. Up to 50 items (10 when they set descriptions, photos, categories, product types, brands or barcodes) are applied in this call. A bigger change runs in the background: the answer has status applying and a job_id, it starts within 30 minutes, and GET /v1/jobs?id= shows its progress. A store takes one change at a time: meanwhile you get a retryable 409 store_busy and the preview stays valid. After a 503 change_outcome_unknown, apply the same change again a minute later: it is finished, not repeated.",
+    "description": "Applies a previewed change, once the user has agreed. If the store changed since the preview, nothing is written and the change becomes stale: preview again. Up to 50 items (10 when they set descriptions, photos, categories, product types, brands or barcodes) are applied in this call. A bigger change runs in the background: the answer has status applying and a job_id, it starts within 30 minutes, and GET /v1/jobs?id= shows its progress. A store takes one change at a time: meanwhile you get a retryable 409 store_busy and the preview stays valid. After a 503 change_outcome_unknown, apply the same change again a minute later: it is finished, not repeated. If nobody does, Meito finishes it by itself within about half an hour.",
     "destructive": true,
     "paramsIn": "body",
     "paginated": false,
