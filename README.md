@@ -8,6 +8,11 @@
 The [Meito API](https://meito.dev/docs) from the terminal: one API to read catalogs and change
 listings across stores and marketplaces, with a preview before every write and an undo after it.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://meito.dev/brand/launch-wrong-price-on-dark.png">
+  <img src="https://meito.dev/brand/launch-wrong-price.png" alt="A tent's price is about to change from €50.40 to €5.04. Meito warns that the price drops by 90%, and the Apply button waits until a person ticks that they agree. Headline: A typo? Nothing is written until you say yes." width="800">
+</picture>
+
 There is one command per API operation, generated from the API's
 [OpenAPI document](https://api.meito.dev/v1/openapi.json) on top of the
 [Node.js SDK](https://www.npmjs.com/package/@meitohq/node), so the CLI always matches the API it
