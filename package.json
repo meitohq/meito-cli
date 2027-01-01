@@ -1,10 +1,10 @@
 {
   "name": "@meitohq/cli",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "description": "The Meito API from the terminal: one command per API operation, across stores and marketplaces.",
   "author": "Meito <pere@meito.dev>",
   "license": "MIT",
-  "homepage": "https://meito.dev/docs/cli",
+  "homepage": "https://meito.dev/docs/sdk#cli",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/meitohq/meito-cli.git"
@@ -42,7 +42,7 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@meitohq/node": "0.1.25"
+    "@meitohq/node": "0.1.26"
   },
   "devDependencies": {
     "@types/node": "22.20.1",

@@ -511,7 +511,7 @@ export function overviewHelp(): string {
     `  ${pad("auth:clear", width)}Forget the saved key`,
     "",
     "Every command prints the API's JSON answer. A refused call prints the API's error body on",
-    "stderr and exits 1; a wrong command line exits 2. Docs: https://meito.dev/docs/cli",
+    "stderr and exits 1; a wrong command line exits 2. Docs: https://meito.dev/docs/sdk#cli",
     "",
   ];
   return lines.join("\n");
