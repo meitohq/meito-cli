@@ -77,7 +77,7 @@ The same steps in one file of JavaScript are in
 example that comes with the [Node.js SDK](https://www.npmjs.com/package/@meitohq/node). It prints
 the price before and after, runs only with a test key and reads it from the environment.
 
-Create a free test key on the [dashboard](https://meito.dev/dashboard/keys) and save it in a file
+Create a test key on the [dashboard](https://meito.dev/dashboard/keys) and save it in a file
 named `.env`, kept out of git, as `MEITO_API_KEY=mk_test_…`. Then:
 
 ```sh

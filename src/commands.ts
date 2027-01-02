@@ -920,7 +920,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     "httpMethod": "POST",
     "path": "/v1/changes",
     "summary": "Preview a change",
-    "description": "Every write to a store starts here: update, create, end or relist up to 250 products. The answer shows each item's values before and after, and warnings. Nothing is written until POST /v1/changes/apply. Show the preview to the user first, or give them its url to apply it themselves. A price drop of more than 30% must be confirmed when you apply. An update can also set description, photos, category, product type, brand and barcode on Shopify, WooCommerce, PrestaShop and eBay (product type only on Shopify). A create on eBay, Etsy, Amazon or TikTok Shop also needs a category (GET /v1/categories), its required attributes (GET /v1/categories/attributes), at least one photo and, on eBay, a condition, on Etsy who and when made, on TikTok Shop the package weight; an Amazon create that names an asin needs none of these. from_product_id copies photos and description from a product in another store (only the description to Shopify, WooCommerce and PrestaShop).",
+    "description": "Every write to a store starts here: update, create, end or relist up to 250 products. The answer shows each item's values before and after, and warnings. Nothing is written until POST /v1/changes/apply. Show the preview to the user first, or give them its url to apply it themselves. A price drop of more than 30%, or a rise to more than 3 times the old price, must be confirmed when you apply. An update can also set description, photos, category, product type, brand and barcode on Shopify, WooCommerce, PrestaShop and eBay (product type only on Shopify). A create on eBay, Etsy, Amazon or TikTok Shop also needs a category (GET /v1/categories), its required attributes (GET /v1/categories/attributes), at least one photo and, on eBay, a condition, on Etsy who and when made, on TikTok Shop the package weight; an Amazon create that names an asin needs none of these. from_product_id copies photos and description from a product in another store (only the description to Shopify, WooCommerce and PrestaShop).",
     "destructive": false,
     "paramsIn": "body",
     "paginated": false,
@@ -992,7 +992,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     "httpMethod": "POST",
     "path": "/v1/changes/apply",
     "summary": "Apply a change",
-    "description": "Applies a previewed change, once the user has agreed. If the store changed since the preview, nothing is written and the change becomes stale: preview again. Up to 50 items (10 when they set descriptions, photos, categories, product types, brands or barcodes) are applied in this call. A bigger change runs in the background: the answer has status applying and a job_id, it starts within 30 minutes, and GET /v1/jobs?id= shows its progress. A store takes one change at a time: meanwhile you get a retryable 409 store_busy and the preview stays valid. After a 503 change_outcome_unknown, apply the same change again a minute later: it is finished, not repeated. If nobody does, Meito finishes it by itself within about half an hour.",
+    "description": "Applies a previewed change, once the user has agreed. When the preview has requires_confirmation true, send confirm_large_price_changes true too: without it you get a 422 at once, nothing is written and the preview stays valid. If the store changed since the preview, nothing is written and the change becomes stale: preview again. Up to 50 items (10 when they set descriptions, photos, categories, product types, brands or barcodes) are applied in this call. A bigger change runs in the background: the answer has status applying and a job_id, it starts within 30 minutes, and GET /v1/jobs?id= shows its progress. A store takes one change at a time: meanwhile you get a retryable 409 store_busy and the preview stays valid. After a 503 change_outcome_unknown, apply the same change again a minute later: it is finished, not repeated. If nobody does, Meito finishes it by itself within about half an hour.",
     "destructive": true,
     "paramsIn": "body",
     "paginated": false,
@@ -1005,11 +1005,18 @@ export const COMMANDS: readonly CommandSpec[] = [
         "description": "The previewed change to apply."
       },
       {
+        "name": "confirm-large-price-changes",
+        "field": "confirm_large_price_changes",
+        "type": "boolean",
+        "required": false,
+        "description": "Confirms every large price change in this change: drops of more than 30% and rises to more than 3 times the old price. Send true only after the user, or your own price rules, agreed to what the preview shows."
+      },
+      {
         "name": "confirm-large-price-drops",
         "field": "confirm_large_price_drops",
         "type": "boolean",
         "required": false,
-        "description": "Send true only after the user agreed to the price drops of more than 30% the preview shows."
+        "description": "Confirms only the price drops of more than 30%. confirm_large_price_changes confirms drops and rises."
       }
     ]
   },
